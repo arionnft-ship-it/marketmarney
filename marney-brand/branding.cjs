@@ -67,6 +67,24 @@ function enhance(html){
  if(/<\/head\s*>/i.test(out))return out.replace(/<\/head\s*>/i,inject+'</head>');
  return out.replace(/(<(?:body|main|header|div)\b)/i,inject+'$1');
 }
+// Remove the public news navigation entries at the HTML source, including the
+// shared desktop/mobile SPA menu. Article routes and in-content links stay intact.
+function removeNewsNavigation(html,pathname){
+ if(typeof html!=='string')return html;
+ if(pathname==='/'||pathname==='/index.html'){
+  return html.replace(/(\bconst\s+navs\s*=\s*\[)([\s\S]*?)(\]\s*;)/,(_,start,items,end)=>
+   start+items.replace(/\[\s*(['"])Berita\1\s*,\s*(['"])▤\2\s*\]\s*,\s*/,'')+end);
+ }
+ const removeLinks=block=>block.replace(/<a\b(?=[^>]*\bhref=(['"])(?:\.\/|\/)index\.html#berita\1)[^>]*>[\s\S]*?<\/a>/gi,'');
+ if(pathname==='/about.html'){
+  return html.replace(/<nav\b(?=[^>]*\bclass=['"][^'"]*\bma-nav\b[^'"]*['"])[^>]*>[\s\S]*?<\/nav>/gi,removeLinks);
+ }
+ if(pathname==='/beranda-trader.html'){
+  return html.replace(/<nav\b(?=[^>]*\bclass=['"][^'"]*\bsh-topnav\b[^'"]*['"])[^>]*>[\s\S]*?<\/nav>/gi,removeLinks)
+   .replace(/<section\b(?=[^>]*\bclass=['"][^'"]*\bsh-sidecard\b[^'"]*['"])[^>]*>[\s\S]*?<\/section>/gi,removeLinks);
+ }
+ return html;
+}
 function createBranding({assetRoot=ROOT,appRoot=APP}={}){
  const performance=createPublicPerformance({appRoot});
  const terminalLive=TERMINAL_LIVE.createTerminalLive();
@@ -157,7 +175,7 @@ function createBranding({assetRoot=ROOT,appRoot=APP}={}){
    if(!ok()||size>MAX){flush();restore();return original.end.call(this,callback);}
    const data=Buffer.concat(chunks,size),raw=data.toString('utf8'),changed=enhance(raw),out=changed===raw?data:Buffer.from(changed);
    const withAnalysis=ANALYSIS.injectHtml(out.toString('utf8'),p);
-   const aboutHtml=ABOUT.injectHtml(withAnalysis,p);
+   const aboutHtml=ABOUT.injectHtml(removeNewsNavigation(withAnalysis,p),p);
    const videoHtml=YOUTUBE.injectHtml(aboutHtml,p);
    const tvHtml=TV_LAYOUT.injectHtml(videoHtml,p);
    const learningHtml=TV_LEARNING.injectHtml(tvHtml,p);
@@ -173,4 +191,5 @@ function createBranding({assetRoot=ROOT,appRoot=APP}={}){
  }
  return {handle,wrap,version:VERSION,optimizeHome:performance.rewriteHomeAssets};
 }
-module.exports={createBranding,enhance,versionURL,VERSION,aliases,CLIENT,CSS};
+module.exports={createBranding,enhance,removeNewsNavigation,versionURL,VERSION,aliases,CLIENT,CSS};
+
