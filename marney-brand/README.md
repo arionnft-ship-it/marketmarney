@@ -1,17 +1,24 @@
-# MarketMarney — simbol M dan panah oranye (10 November 2026)
+# MarketMarney — Blue-Indigo Identity (11 Desember 2026)
 
-Pemilik website memilih **simbol M hitam dengan panah pertumbuhan oranye** sebagai logo baru untuk semua permukaan website.
+Pemilik situs memilih logo **M putih di dalam kotak gradasi biru ke ungu, bersama tulisan marketmarney** dari gambar asli yang diberikan di percakapan.
 
-- Sumber transparan: `user-logo-20261109.b64`, PNG 768×768, diverifikasi SHA-256 saat build.
-- `/assets/brand-logo.png` dan `.webp`: simbol M hitam-oranye, latar transparan.
-- `/assets/brand-logo-dark.png` dan `.webp`: simbol M terang dengan panah oranye yang sama, untuk header/area gelap.
-- `/assets/brand-about-transparent.webp`: varian transparan kontras di halaman Tentang MarketMarney, tanpa mengubah desain halaman.
-- `/assets/brand-wordmark.png` dan `.webp`: simbol M baru dengan tulisan MarketMarney yang lama; tulisan asli dipertahankan dari `wordmark-text-source.b64` agar identitas tetap konsisten.
-- `/assets/brand-wordmark-dark.webp`: alternatif terang untuk area gelap.
-- `/favicon.png`, `/favicon.ico`, `/apple-touch-icon.png`, dan `/icons/icon-*.png`: simbol M baru dengan ukuran sesuai favicon dan PWA.
+## Implementasi
 
-Tidak ada perubahan pada artikel, berita, media pengguna, autentikasi, database, navigasi, atau data pasar. Versi cache: `marney-m-arrow-20261110-v1`.
+- Sumber gambar resmi: `owner-logo-20261211.webp` (versi web 800 × 200 dari gambar unggahan 2048 × 512). Hasil biner diverifikasi SHA-256 ketika build.
+- `build-assets.py` memisahkan ikon dan tulisan dari gambar yang sama; huruf tidak digambar ulang dengan jenis font pengganti.
+- `/assets/brand-wordmark.webp` digunakan sebagai lockup utama di header; `/assets/brand-wordmark-dark.webp` menggunakan bentuk identik dengan tulisan terang agar dapat dibaca pada latar gelap.
+- `/assets/brand-logo.png` dan `/assets/brand-logo.webp` adalah M gradasi biru–ungu tanpa latar putih di luar sudut ikon.
+- `/assets/brand-logo-dark.*`, `/assets/brand-about-transparent.webp` tetap menggunakan ikon yang sama dengan sumber asli.
+- `/favicon.png`, `/favicon.ico`, `/apple-touch-icon.png`, dan `/icons/icon-*.png` dibangkitkan ulang dengan simbol M yang sama.
+- `/manifest.webmanifest` dan `/sw.js` dilayani dengan versi cache baru untuk menghindari ikon lama tersimpan oleh browser/PWA.
+- Tautan gambar pengguna, media berita, autentikasi, dan data tidak dimodifikasi.
 
-Uji build: `python marney-brand/build-assets.py` lalu `node --test marney-brand/logo-asset.test.cjs` pada runtime yang memiliki Sharp dan output assets.
+Versi brand: `marketmarney-blue-indigo-20261211-v1`.
 
-Rollback: kembali ke commit Railway sebelum pergantian logo. Tidak ada migrasi data.
+## Pengujian dan peluncuran
+
+Jalankan `python marney-brand/build-assets.py` (dengan Pillow 11.3.0), lalu jalankan image test dalam environment Docker: `docker build -f warxau-fbs/Dockerfile.ihsg .`.
+
+Verifikasi hasil setelah peluncuran: `/assets/brand-wordmark.webp`, `/assets/brand-logo.webp`, `/favicon.ico`, `/apple-touch-icon.png`, `/icons/icon-192.png`, `/icons/icon-512.png`, halaman utama, halaman Tentang, dan `/terminal`.
+
+Rollback: kembalikan deploy image sebelumnya, tidak perlu migrasi database.
