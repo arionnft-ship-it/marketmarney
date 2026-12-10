@@ -49,7 +49,7 @@ test('Transparent about asset is built separately from all existing logos',()=>{
  const root=path.resolve(__dirname,'../marney-brand/build-assets.py');
  const script=fs.existsSync(root)?fs.readFileSync(root,'utf8'):'';
  if(script) {
-   assert.ok(script.includes("about_canvas.save(out / 'about-logo.webp'"));
-   assert.ok(script.includes("brand.save(out / 'logo.webp'"));
+   assert.ok(script.includes("mark.save(out/'about-logo.webp'"));
+   assert.ok(script.includes("mark.save(out/'logo.webp'"));
  }
 });
