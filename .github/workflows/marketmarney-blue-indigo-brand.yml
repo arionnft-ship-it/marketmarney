@@ -1,0 +1,50 @@
+name: MarketMarney Blue-Indigo Brand Safety
+on:
+  push:
+    branches: [brand/marketmarney-blue-indigo-20261211]
+    paths:
+      - .github/workflows/marketmarney-blue-indigo-brand.yml
+      - marney-brand/**
+      - warxau-fbs/Dockerfile.ihsg
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build image variants from approved user source
+        run: |
+          set -euo pipefail
+          pip install Pillow==11.3.0
+          python marney-brand/build-assets.py
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          p=Path('marney-brand/dist')
+          for name in ['logo.webp','logo-dark.webp','about-logo.webp','wordmark.webp','wordmark-dark.webp','favicon.ico','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png']:
+            asset=p/name
+            assert asset.exists() and asset.stat().st_size>100, name
+          im=Image.open(p/'wordmark.png')
+          assert im.size==(800,170)
+          icon=Image.open(p/'logo.png')
+          assert icon.size==(512,512)
+          assert icon.getpixel((0,0))[3]==0
+          print('Brand outputs pass integrity and dimensions')
+          PY
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: verify-assets
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual Railway production Docker image (no deploy)
+        run: docker build --progress=plain -f warxau-fbs/Dockerfile.ihsg -t marketmarney-indigo:ci .
+      - name: Confirm embedded image aliases and brand version
+        run: |
+          docker run --rm --env NODE_OPTIONS='' --entrypoint node marketmarney-indigo:ci -e "const f=require('/opt/warxau-fbs/branding.cjs'); if(f.VERSION!=='marketmarney-blue-indigo-20261211-v1')process.exit(1); console.log('MM_BRAND_IMAGE_OK')"
