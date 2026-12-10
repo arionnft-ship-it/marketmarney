@@ -30,7 +30,9 @@ const aliases=new Map([
 const mime={'.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 const CSS=`img[data-marney-brand="${VERSION}"]{object-fit:contain!important;object-position:center!important;border-radius:0!important;background:transparent!important;filter:none!important}
 picture:has(>img[data-marney-brand="${VERSION}"]){overflow:visible}
-.mm46-brand-logo:has(>img[data-marney-brand="${VERSION}"]){background:transparent!important;border-radius:0!important}`;
+.mm46-brand-logo:has(>img[data-marney-brand="${VERSION}"]){background:transparent!important;border-radius:0!important}
+a.brand:has(>img[data-marney-brand="${VERSION}"][src*="brand-wordmark"])>b{display:none!important}
+a.brand>img[data-marney-brand="${VERSION}"][src*="brand-wordmark"]{width:min(205px,52vw)!important;max-width:100%!important;height:auto!important;object-fit:contain!important}`;
 const CLIENT=`(function(){'use strict';
 const v=${JSON.stringify(VERSION)},paths=new Set(${JSON.stringify([...aliases.keys()])});
 function isDarkSurface(){return location.pathname==='/about.html'||document.documentElement.dataset.mmTheme==='dark'||document.documentElement.dataset.theme==='dark';}
@@ -46,7 +48,7 @@ function apply(root){
    u.pathname=isWordmark?(dark?'/assets/brand-wordmark-dark.webp':'/assets/brand-wordmark.webp'):(dark?'/assets/brand-logo-dark.webp':'/assets/brand-logo.webp');
  }
  if(u.pathname!==originalPath||u.searchParams.get('v')!==v){u.searchParams.set('v',v);el.setAttribute(attr,u.pathname+u.search+u.hash);}
- if(el.tagName==='IMG'&&el.dataset.marneyBrand!==v){el.dataset.marneyBrand=v;if(!el.alt||/logo/i.test(el.alt))el.alt='Logo MARNEY';}
+ if(el.tagName==='IMG'&&el.dataset.marneyBrand!==v){el.dataset.marneyBrand=v;if(!el.alt||/logo/i.test(el.alt))el.alt='Logo MarketMarney';}
  }
 }
 function start(){apply(document);let queued=new Set(),scheduled=false;
@@ -61,7 +63,7 @@ function enhance(html){
  if(typeof html!=='string'||!/<html\b/i.test(html)||!/<\/html\s*>/i.test(html))return html;
  if(html.includes('data-marney-brand-release="'+VERSION+'"'))return html;
  let out=versionURL(html);
- out=out.replace(/(<a\b[^>]*class=["'][^"']*\bbrand\b[^"']*["'][^>]*>\s*)<img\b[^>]*src=["']data:image\/[^"']+["'][^>]*>/gi,'$1<img src="/assets/brand-logo.webp?v='+VERSION+'" width="40" height="40" alt="Logo MARNEY" data-marney-brand="'+VERSION+'">');
+ out=out.replace(/(<a\b[^>]*class=["'][^"']*\bbrand\b[^"']*["'][^>]*>\s*)<img\b[^>]*src=["']data:image\/[^"']+["'][^>]*>/gi,'$1<img src="/assets/brand-wordmark.webp?v='+VERSION+'" width="200" height="43" alt="Logo MarketMarney" data-marney-brand="'+VERSION+'">');
  out=out.replace(/<link\b(?=[^>]*\brel=["'](?:shortcut\s+)?icon["'])(?=[^>]*\bhref=["']data:image\/)[^>]*>/gi,'<link rel="icon" type="image/png" href="/favicon.png?v='+VERSION+'">');
  const inject='<link rel="stylesheet" href="/assets/marney-brand.css?v='+VERSION+'" data-marney-brand-release="'+VERSION+'"><script defer src="/assets/marney-brand.js?v='+VERSION+'"></script>';
  if(/<\/head\s*>/i.test(out))return out.replace(/<\/head\s*>/i,inject+'</head>');
